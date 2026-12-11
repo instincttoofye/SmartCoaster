@@ -46,7 +46,7 @@ void loop() {
       double ambient = sensor.getAmbientTemperature();
       double object = sensor.getObjectTemperature();
 
-      ambientTemp = ambient;
+      ambientTemp = ambient + 11;
       objectTemp = object;
 
       Serial.print("Ambient: ");
