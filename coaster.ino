@@ -1,12 +1,9 @@
-#include <WiFiS3.h>
+#include "WiFiManager.h"
 #include "Config.h"
 #include "Sensor.h"
 
-//Adafruit_MLX90632 sensor;
 Sensor sensor;
-WiFiServer server(80);
-//double ambientTemp;
-//double objectTemp;
+WiFiManager wifiManager;
 
 void setup()
 {
@@ -22,22 +19,9 @@ void setup()
     }
   }
   
-  WiFi.begin(ssid, password);
+  wifiManager.begin();
 
-  while (WiFi.status() != WL_CONNECTED)
-  {
-    delay(500);
-  }
 
-  while (WiFi.localIP() == IPAddress(0, 0, 0, 0))
-  {
-    delay(500);
-  }
-
-  Serial.print("Arduino IP: ");
-  Serial.println(WiFi.localIP());
-
-  server.begin();
 }
 
 void loop()
