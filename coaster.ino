@@ -1,34 +1,28 @@
-#include <Wire.h>
-#include <Adafruit_MLX90632.h>
 #include <WiFiS3.h>
 #include "Config.h"
+#include "Sensor.h"
 
-Adafruit_MLX90632 sensor;
+//Adafruit_MLX90632 sensor;
+Sensor sensor;
 WiFiServer server(80);
-double ambientTemp;
-double objectTemp;
+//double ambientTemp;
+//double objectTemp;
 
 void setup()
 {
   Serial.begin(115200);
-  Wire1.begin();
-  WiFi.begin(ssid, password);
 
-  if (!sensor.begin(0x3A, &Wire1))
+  if (!sensor.begin())
   {
-    Serial.println("no sensor dingus");
+    Serial.println("Sensor initialization failed");
 
     while (true)
     {
       delay(100);
     }
   }
-
-  Serial.println("Sensor connected!");
-
-  sensor.setMode(MLX90632_MODE_CONTINUOUS);
-  sensor.setRefreshRate(MLX90632_REFRESH_2HZ);
-  sensor.resetNewData();
+  
+  WiFi.begin(ssid, password);
 
   while (WiFi.status() != WL_CONNECTED)
   {
@@ -48,28 +42,7 @@ void setup()
 
 void loop()
 {
-  if (sensor.isNewData())
-  {
-    double ambient = sensor.getAmbientTemperature();
-    double object = sensor.getObjectTemperature();
-
-    ambientTemp = ambient;
-
-    double factor = (object - MIN_CALIBRATION_TEMP) /
-                    (MAX_CALIBRATION_TEMP - MIN_CALIBRATION_TEMP);
-
-    factor = constrain(factor, 0.0, 1.0);
-
-    objectTemp = object + (TEMPERATURE_OFFSET * factor);
-
-    Serial.print("Ambient: ");
-    Serial.print(ambientTemp, 2);
-    Serial.print(" C | Object: ");
-    Serial.print(objectTemp, 2);
-    Serial.println(" C");
-
-    sensor.resetNewData();
-  }
+  sensor.scan();
   WiFiClient client = server.available();
 
   if (client && client.available())
@@ -87,9 +60,9 @@ void loop()
       client.println();
 
       client.print("{\"ambientTemp\":");
-      client.print(ambientTemp, 2);
+      client.print(sensor.getAmbientTemp(), 2);
       client.print(",\"objectTemp\":");
-      client.print(objectTemp, 2);
+      client.print(sensor.getObjectTemp(), 2);
       client.println("}");
     }
     else
