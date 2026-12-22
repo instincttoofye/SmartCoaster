@@ -47,7 +47,13 @@ void loop() {
       double object = sensor.getObjectTemperature();
 
       ambientTemp = ambient + 11;
-      objectTemp = object;
+
+      if (object >= 38) {
+      objectTemp = object + TEMPERATURE_OFFSET;
+      }
+      else {
+        objectTemp = object;
+      }
 
       Serial.print("Ambient: ");
       Serial.print(ambientTemp, 2);
