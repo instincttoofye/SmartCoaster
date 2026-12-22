@@ -20,8 +20,6 @@ void setup()
   }
   
   wifiManager.begin();
-
-
 }
 
 void loop()
